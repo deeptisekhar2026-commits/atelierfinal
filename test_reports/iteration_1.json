@@ -1,0 +1,29 @@
+{
+  "summary": "First-finish smoke test of Atelier Curriculum. Backend auth, RBAC, active-month switching, curriculum content (Hindi Tue/Thu, letter progression, Mystery Box Mon, Show & Tell Thu, STEM Fri, Snack 10:30), Excel download (admin only, valid xlsx 9.2KB), password change+restore, and all 4 classes x 10 months seeding all verified. UI smoke: login page (invalid pwd error), K1 teacher portal (week tabs, day cards, circular banner, NO download button), Admin panel (all data-testids present) all working.",
+  "tested_scope": ["frontend", "backend", "auth", "integration"],
+  "passed": [
+    "POST /api/auth/login: admin=200, K1=200, wrong password=401",
+    "GET /api/config with admin token returns theme/timings/active_months/circular",
+    "GET /api/curriculum/active for K1 returns January curriculum with class_label & hours",
+    "PUT /api/config/active-month: K1->February persists, teacher sees February on refetch, reset to January OK",
+    "GET /api/curriculum/k1/January/excel with admin: 200, Content-Type=xlsx, size=9194B (>5KB)",
+    "GET /api/curriculum/k1/January/excel with K1 token: 403 (RBAC enforced)",
+    "All 4 classes x 10 months (January..December excluding Apr/May) seeded and retrievable via /api/curriculum/{class}/{month}",
+    "K1 January content: 4 weeks x 5 days x 7 blocks each; Hindi present on Tue & Thu; Mystery Box in Monday circle time; Show & Tell on Thursday; STEM on Friday; Snack 10:30 present",
+    "Letter progression across weeks: W1 whiteboard+sand, W2 sand+play-dough, W3 sand+play-dough, W4 sand+wet (all four keywords appear across the four weeks)",
+    "PUT /api/config/password: changed K2 password, old K2 login=401, new K2 login=200, restored K2 to original K2@Atelier89 (verified 200)",
+    "UI: Login page loads, login-circular has 130-char text, invalid password shows error",
+    "UI: K1 login routes to /teacher; week-tabs, day-card-1, circular-banner all render; download-excel-button absent on teacher page (PASS)",
+    "UI: Admin login routes to /admin; all data-testids present: active-month-{pre_nursery,nursery,k1,k2}, edit-class-select, edit-month-select, download-excel-button, edit-curriculum-button, pw-role-select/pw-new-input/pw-save-button, circular-textarea/save-circular-button, theme-primary/background/accent"
+  ],
+  "failed": [],
+  "notes": [
+    "Excel endpoint accepts FULL month names (e.g. 'January'), not the abbreviated 'Jan' used in the review-request text. Backend is consistent with seed data; the review request's /Jan/excel example was incorrect. Not a bug.",
+    "Active-month endpoint is PUT (not POST). Consistent with server.py. Frontend confirmed working.",
+    "K2 password was temporarily changed and restored to K2@Atelier89 — subsequent runs unaffected."
+  ],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

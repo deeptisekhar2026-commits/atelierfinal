@@ -1,0 +1,41 @@
+{
+  "summary": "Bug-fix verification for Excel download IllegalCharacterError. Sanitizer `_s()` in /app/backend/excel_gen.py works. Backend: 13/13 pytest tests passed — all 40 (class,month) Excel downloads return 200 with correct content-type, ZIP magic 'PK', and >5KB size. Previously failing combos (pre_nursery Feb/Sep/Nov/Dec, nursery/March) all pass. RBAC intact — teacher token returns 403. No regression on /api/config, /api/curriculum/active, /api/admin/reseed. Frontend UI: admin logged in, all 5 previously-failing combos downloaded via UI button with correct filename `Atelier_{class}_{month}.xlsx`, valid ZIP content, and 'Excel downloaded' success toast. No 'Download failed' toast anywhere.",
+  "tested_scope": ["backend", "frontend", "rbac", "integration"],
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed": [
+    "GET /api/curriculum/{cls}/{month}/excel → 200 for all 40 combos (4 classes × 10 months), content-type=spreadsheetml.sheet, body starts with 'PK' zip magic, size 9-11 KB",
+    "Previously failing: pre_nursery/February (9914B), pre_nursery/September (10020B), pre_nursery/November (10236B), pre_nursery/December (10085B), nursery/March (10648B)",
+    "Teacher token (pre_nursery, nursery, k1, k2) → 403 on excel endpoint",
+    "No regression: GET /api/config 200, GET /api/curriculum/active (teacher) 200, POST /api/admin/reseed 200 (count=40)",
+    "Frontend admin login → /admin route; class + month selects work; Download Excel button triggers browser download with filename Atelier_{cls}_{month}.xlsx and success toast 'Excel downloaded' shown for all 5 previously failing combos"
+  ],
+  "failed": [],
+  "test_report_links": [
+    "/app/backend/tests/test_excel_download_all.py",
+    "/app/test_reports/pytest/excel_regression.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "excel_gen.py `_s()` sanitizer is correctly applied to every user-controlled string write (header rows A1-A5, week header, day header names, time strings, block titles, day-cell instructions, footer, and sheet title truncated to 31 chars). Regex `[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]` correctly preserves \\t \\n \\r which openpyxl accepts. Good implementation.",
+    "Minor: AdminPanel.jsx doDownload() catches !res.ok but does not catch fetch() network exceptions — a network failure would throw an unhandled promise rejection instead of the toast. Consider wrapping in try/catch. Non-blocking for this fix.",
+    "backend/tests/test_excel_download_all.py added — will serve as regression for future iterations."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_excel_download_all.py (new — 13 pytest cases covering all 40 combos, RBAC, no-regression)"
+  ],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "100% (5/5 UI downloads + login + toast)"},
+  "test_credentials": "Read from /app/memory/test_credentials.md — all 5 verified working. Passwords unchanged.",
+  "seed_data_creation": "None. Only /api/admin/reseed called as part of no-regression check.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Excel download bug fully fixed. All 40 combos verified via API and 5 previously failing verified via UI. Regression test suite at /app/backend/tests/test_excel_download_all.py can be reused. Iteration 2's outstanding item (6 curricula missing unit_overview) was NOT re-tested this round (out of scope per review request) — it may still be open."
+}

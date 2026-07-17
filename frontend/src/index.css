@@ -1,0 +1,72 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    margin: 0;
+    font-family: "Outfit", system-ui, sans-serif;
+    background-color: #faf7f2;
+    color: #2c2726;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+::selection { background: #a72424; color: #faf7f2; }
+
+@layer base {
+    :root {
+        --background: 36 33% 96%;
+        --foreground: 12 8% 16%;
+        --card: 0 0% 100%;
+        --card-foreground: 12 8% 16%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 12 8% 16%;
+        --primary: 0 64% 40%;
+        --primary-foreground: 36 33% 96%;
+        --secondary: 36 27% 92%;
+        --secondary-foreground: 12 8% 16%;
+        --muted: 36 27% 92%;
+        --muted-foreground: 12 5% 46%;
+        --accent: 36 27% 92%;
+        --accent-foreground: 12 8% 16%;
+        --destructive: 0 84% 45%;
+        --destructive-foreground: 36 33% 96%;
+        --border: 30 25% 86%;
+        --input: 30 25% 86%;
+        --ring: 0 64% 40%;
+        --radius: 0.9rem;
+    }
+}
+
+@layer base {
+    * { @apply border-border; }
+    body { @apply bg-atelier-cream text-atelier-ink; }
+    h1, h2, h3, h4 { font-family: "Cormorant Garamond", Georgia, serif; letter-spacing: -0.01em; }
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #f4efe6; }
+::-webkit-scrollbar-thumb { background: #d9c8b5; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #a72424; }
+
+.tag-circle      { background: #f4efe6; border-left: 3px solid #7a736e; }
+.tag-theme       { background: #f7e7dd; border-left: 3px solid #dfa03e; }
+.tag-provocation { background: #f1e5d6; border-left: 3px solid #a72424; }
+.tag-literacy    { background: #eae5d6; border-left: 3px solid #889c82; }
+.tag-snack       { background: #f9f1e4; border-left: 3px solid #dfa03e; }
+.tag-outdoor     { background: #e6eee3; border-left: 3px solid #889c82; }
+.tag-numeracy    { background: #e6e4ef; border-left: 3px solid #6c6a95; }
+.tag-creative    { background: #f4e1e1; border-left: 3px solid #a72424; }
+.tag-stem        { background: #e1ebf4; border-left: 3px solid #3b6ea5; }
+.tag-showtell    { background: #f4ebdd; border-left: 3px solid #dfa03e; }
+.tag-hindi       { background: #f0dddd; border-left: 3px solid #a72424; }
+
+.paper-texture {
+    background-image:
+        radial-gradient(rgba(167, 36, 36, 0.03) 1px, transparent 1px),
+        radial-gradient(rgba(167, 36, 36, 0.02) 1px, transparent 1px);
+    background-size: 18px 18px, 32px 32px;
+    background-position: 0 0, 9px 9px;
+}

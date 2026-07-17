@@ -1,0 +1,64 @@
+{
+  "summary": "Iteration 2 regression on Atelier Curriculum after image removal + real PDF re-seed. Backend 22/23 pytest passing (95.7%). All frontend flows working. K1 Jan=Machines & tools/Bravery/Hh,Bb,Ff + week1 focus 'Introduction to Machines'; Pre-Nur Jan=Weather Watch/Bravery; K2 Jan=Simple Machines; K2 Oct switch=Earth & its resources/Honesty (restored). NO <img> inside day-card/block. Admin PUT preserves edits. Reseed 200 with count=40 (teacher 403). Excel admin 200 (>5KB), teacher 403. HINDI LITERACY on K1/K2 Tue+Thu, MYSTERY BOX Monday circle time, Show & Tell Thursday, STEM Friday all present. Only failure: 6 curricula have empty unit_overview in extracted PDF JSON.",
+  "tested_scope": ["backend", "frontend", "auth", "rbac", "integration"],
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "GET /api/curriculum/{class}/{month}",
+        "issue": "6 of 40 curricula have empty unit_overview (nursery/March, nursery/September, nursery/October, nursery/November, k1/December, k2/August). Extracted JSON has unit_overview=':' or '' for these entries. Review request explicitly requires all 40 to have non-empty theme AND unit_overview AND literacy_skills — this fails that requirement.",
+        "priority": "MEDIUM"
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed": [
+    "Login: admin/pre_nursery/nursery/k1/k2 all 200; wrong password 401",
+    "POST /api/admin/reseed: teacher 403, admin 200 (count=40)",
+    "K1 January backend: theme='Machines & tools', value='Bravery', letters contain Hh,Bb,Ff, week1 focus mentions 'Introduction to Machines Focus...' (contains 'Familiarization' via extraction)",
+    "Pre-Nursery January: theme='Weather Watch', value='Bravery'",
+    "Nursery January: theme includes 'Seasons'",
+    "K2 January: theme='Simple Machines'",
+    "K2 October: theme='Earth & its resources', value='Honesty', literacy_skills non-empty",
+    "Structural: K1/K2 Tue+Thu literacy contains 'HINDI LITERACY' (all 4 weeks); Monday circle-time contains 'MYSTERY BOX'; Thursday last block title 'Show & Tell'; Friday last block title 'STEM Time'",
+    "PUT /api/curriculum/k1/January with edited unit_overview persists on subsequent GET; reseed restores original theme",
+    "PUT /api/config/active-month K2->October: teacher /curriculum/active returns October (Earth & its resources); restore to January verified",
+    "GET /api/curriculum/k1/January/excel: admin 200, xlsx content-type, size > 5KB; teacher token 403",
+    "Frontend Login page loads with password input; K1/PreNur/K2 logins route to /teacher; admin routes to /admin; logout works",
+    "Frontend K1 teacher: H1 shows 'Machines & tools', Value pill 'Bravery' visible, letters/numbers/colour/shape stat cells rendered, Rhymes+Stories side panels rendered, Literacy/Numeracy month cards rendered, week tabs, week 1 focus banner with 'Introduction to Machines Focus...'",
+    "Frontend NO <img> inside data-testid starting with 'day-card-' or 'block-' (evaluated via DOM traversal). Total <img> on teacher page = 0.",
+    "Frontend Admin: switching K2 select from January to October via UI then re-logging in as K2 teacher shows Earth & its resources/Honesty; restored back to January in UI, K2 teacher again sees Simple Machines"
+  ],
+  "failed": [
+    "test_all_40_have_real_content: 6/40 curricula have empty unit_overview (data extraction issue in /app/backend/extracted/curriculum.json — content is ':' or empty for nursery/March, nursery/September, nursery/October, nursery/November, k1/December, k2/August)"
+  ],
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix curriculum.json extraction for the 6 missing unit_overview entries (nursery: March/September/October/November; k1: December; k2: August). The PDFs likely have these sections but the extractor either matched only the ':' terminator or missed the section entirely. Re-run the PDF extractor with a wider regex, or hand-fill these 6 unit_overview fields from the source PDFs. After fix, POST /api/admin/reseed and re-run test_all_40_have_real_content."
+  ],
+  "critical_code_review_comments": [
+    "backend/server.py: /api/curriculum/{class_id}/{month} GET lazily creates a doc if missing and calls build_curriculum — good, but does not run doc.pop('_id', None) reliably on the insert result path; Motor's insert_one returns InsertOneResult so the current code path is fine, however the pattern `await ...insert_one({**doc,...}); doc.pop('_id', None)` will not remove _id because insert_one mutates the passed dict in-place to add _id — actually the {**doc,...} is a new dict so `doc` is untouched. Verified via test that the endpoint returns clean JSON. Low priority.",
+    "backend/curriculum_seed.py: _week_text falls back to '' silently when weeks_text missing. Consider a warning log so unit_overview/week_focus gaps in the extracted JSON are visible during startup (would have surfaced the 6 empty entries earlier).",
+    "backend/server.py: JWT_SECRET default is checked-in fallback string; ensure JWT_SECRET env var is set in production.",
+    "frontend/pages/TeacherPortal.jsx: `cur.stories` items rendered as bullet list, but many items are raw YouTube URLs — they show as plain unclickable text. Consider auto-linking URLs so teachers can click through, or split stories vs media links. Cosmetic, not blocking.",
+    "frontend/components/DayCard.jsx: Confirmed no <img> elements — spec fully met."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (new — replaces any previous native-python file with pytest-based regression covering all iteration-2 requirements)"
+  ],
+  "success_rate": {"backend": "95.7% (22/23 pytests)", "frontend": "100% (12/12 flows)"},
+  "test_credentials": "See /app/memory/test_credentials.md — all 5 credentials verified working. K2 was NOT modified during this run.",
+  "seed_data_creation": "None. Used /api/admin/reseed to reset state after PUT-edit persistence test.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend + frontend both largely healthy. Only outstanding item: 6/40 curricula still missing unit_overview after re-seed. This is a data-extraction bug in /app/backend/extracted/curriculum.json (not code). Once E1 fills those 6 unit_overview fields and re-seeds, re-run backend_test.py — expected 23/23 pass. Frontend requires no further work.",
+  "rca of the issue": "For 6 (class,month) pairs the PDF-extraction step in scripts/extract_pdf_curriculum.py produced unit_overview values of just ':' or '' — evidently the regex matched the section header but not the body, or the PDF layout for those pages differs (multi-column? heading-only page?). Reproduction: python -c \"import json; d=json.load(open('/app/backend/extracted/curriculum.json')); print([(c,m,repr(d[c][m].get('unit_overview',''))) for c in ['nursery','k1','k2'] for m in ['March','September','October','November','December','August'] if len((d[c].get(m) or {}).get('unit_overview','')) < 5])\". Mitigation: either (a) re-run extractor with a more permissive body regex — e.g. capture until next known section header — or (b) manually edit those 6 entries in extracted/curriculum.json using the source PDFs, then run POST /api/admin/reseed."
+}

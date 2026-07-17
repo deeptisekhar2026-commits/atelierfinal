@@ -1,0 +1,113 @@
+{
+  "project_name": "Atelier Curriculum",
+  "design_philosophy": "Warm, tactile, and nurturing, reflecting the Reggio Emilia approach. We are rejecting cold, corporate SaaS aesthetics in favor of 'intentional imperfection'—using warm craft-paper tones, deep elegant reds, and organic structural layouts like soft Bento grids to handle complex lesson schedules. The UI must feel human, clean, and highly professional while honoring the educational and artistic nature of preschool care.",
+  "typography": {
+    "heading_font": "Cormorant Garamond",
+    "body_font": "Outfit",
+    "usage_rules": [
+      "Use Cormorant Garamond for all H1, H2, and H3 headings. It aligns with the classic serif style of the Atelier logo and adds a premium, educational touch.",
+      "Use Outfit for body text, data grids, inputs, and UI elements. Its geometric but humanist structure ensures maximum readability for dense schedules.",
+      "Never use Inter, Roboto, or generic sans-serifs.",
+      "H1 should be text-4xl to text-5xl with tracking-tight. H2 at text-2xl to text-3xl.",
+      "Labels should be uppercase Outfit, text-xs, wide tracking (tracking-[0.2em])."
+    ]
+  },
+  "colors": {
+    "primary": {
+      "DEFAULT": "#A72424",
+      "foreground": "#FFFFFF",
+      "description": "Deep warm red matching the brand logo. Use for primary actions, active tabs, and key accents."
+    },
+    "background": {
+      "DEFAULT": "#FAF7F2",
+      "description": "Warm craft-paper cream. Use as the main application background to avoid harsh clinical white."
+    },
+    "surface": {
+      "DEFAULT": "#FFFFFF",
+      "muted": "#F4EFE6",
+      "description": "Use pure white for dense schedule cards to ensure contrast against the cream background. Use muted for secondary panels."
+    },
+    "text": {
+      "primary": "#2C2726",
+      "muted": "#7A736E",
+      "description": "Deep warm charcoal instead of pure black to maintain the earthy, organic tone."
+    },
+    "accent": {
+      "mustard": "#DFA03E",
+      "sage": "#889C82",
+      "description": "Reggio-inspired natural tones for categorization (e.g., highlighting STEM vs. Literacy)."
+    },
+    "border": {
+      "DEFAULT": "#E6DCD1",
+      "active": "#A72424"
+    }
+  },
+  "visual_enhancers": {
+    "border_radius": "rounded-2xl for main containers, rounded-xl for inner cards, rounded-full for buttons. Soft, friendly edges.",
+    "shadows": "Ambient, warm shadows. Use shadow-[0_8px_30px_rgba(167,36,36,0.06)] for floating elements.",
+    "textures": "Subtle warmth. Avoid heavy glassmorphism. Prefer opaque, tactile-looking cards with delicate 1px borders.",
+    "images": "All images should have soft rounded corners (rounded-xl) and a very subtle warm overlay (e.g., a pseudo-element with bg-amber-900/10 mix-blend-multiply) to blend naturally with the UI."
+  },
+  "components": {
+    "login_screen": {
+      "layout": "Centered Bento-style box on the warm background. Prominent logo placement.",
+      "elements": "Single password input field (no username). Large, pill-shaped primary button. Minimalist, uncluttered.",
+      "instructions": "Use Shadcn Input and Button. Customize the Input to have a slightly taller height (h-12) and rounded-xl."
+    },
+    "teacher_portal": {
+      "layout": "Header with class title and active month. Sub-navigation uses Tabs (Week 1 to Week 4). Content area displays Day 1 to Day 5.",
+      "schedule_cards": "Time-blocked masonry or vertical list for each day. Use muted accent colors (sage/mustard) as left-border highlights for specific activities (e.g., Reggio provocations, STEM).",
+      "instructions": "Use Shadcn Tabs for the weeks. For days, map them in a CSS Grid (grid-cols-1 md:grid-cols-5 gap-4) so teachers can scan Monday to Friday horizontally."
+    },
+    "admin_panel": {
+      "layout": "Sidebar or top nav to switch between classes (Pre-Nursery, Nursery, K1, K2). Dashboard area uses a Bento Grid layout.",
+      "features": "Month selector dropdown, 'Edit Lesson Plan' quick action, 'Change Password' modal, 'Download Excel' button.",
+      "instructions": "Use Shadcn Select, Dialog (for password change/editing), and Card components."
+    }
+  },
+  "grids_and_layouts": {
+    "bento_grid": "For the Admin dashboard, use grid-cols-1 md:grid-cols-3 gap-6. Make the 'Current Month Schedule' span 2 columns, and 'Quick Actions' span 1 column.",
+    "schedule_grid": "For the Teacher view, use a dense grid to display daily blocks. grid-cols-1 lg:grid-cols-5. Each day acts as a column holding vertical time-block cards.",
+    "spacing": "Generous spacing around containers (p-6 to p-8), tight spacing within data clusters (gap-2)."
+  },
+  "motion": {
+    "hover": "Cards lift slightly (-translate-y-1) with a soft shadow expansion.",
+    "transitions": "Use Framer Motion for Tab switching (smooth crossfade) and Dialog entry (scale 0.95 to 1).",
+    "interaction": "Buttons should have an active scale-down effect (scale-95). Do not use generic 'transition-all'."
+  },
+  "accessibility": {
+    "contrast": "Ensure the warm red (#A72424) against white passes WCAG AA for text.",
+    "focus": "Focus rings should use the primary red: focus-visible:ring-2 focus-visible:ring-[#A72424] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2].",
+    "testing": "All interactive elements MUST include data-testid. E.g., data-testid='login-submit-button', data-testid='week-2-tab', data-testid='download-excel-button'."
+  },
+  "image_urls": {
+    "creative_activities_1": {
+      "url": "https://images.unsplash.com/photo-1632494057327-c492dccde461?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwzfHxraWRzJTIwd2F0ZXJjb2xvciUyMHBhaW50aW5nfGVufDB8fHx8MTc4NDIyMjAyMHww&ixlib=rb-4.1.0&q=85",
+      "description": "Kids watercolor painting setup. Use for creative time or art provocation visual placeholders."
+    },
+    "wooden_toys": {
+      "url": "https://images.unsplash.com/photo-1596066190600-3af9aadaaea1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzV8MHwxfHNlYXJjaHw0fHx3b29kZW4lMjB0b3lzJTIwbW9udGVzc29yaXxlbnwwfHx8fDE3ODQyMjIwMjB8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Child playing with wooden toys. Use for STEM, numeracy, or Reggio provocation visual placeholders."
+    }
+  },
+  "instructions_to_main_agent": {
+    "tech_stack": "React (JS), Tailwind CSS, Shadcn UI, Framer Motion, Lucide React.",
+    "theme_setup": "Update tailwind.config.js to include 'Cormorant Garamond' and 'Outfit' fonts. Map primary, background, and text colors.",
+    "logo_handling": "The logo is a text-based visual mark 'ATELIER INTERNATIONAL PRE-SCHOOL • CHILD CARE' in red serif. Implement this as stylized typography or an SVG if unavailable.",
+    "component_creation": "Build custom Layouts instead of relying entirely on standard Shadcn Cards. Use raw HTML/Tailwind for the dense schedule blocks to ensure precise spacing. Use Shadcn for Select, Dialog, Tabs, and Inputs.",
+    "file_extension": "Ensure you are writing .js or .jsx files, not .tsx.",
+    "app_architecture": "Implement a simple mock authentication state. If password equals one of the 4 class passwords, route to Teacher View. If Admin password, route to Admin View.",
+    "data_mocking": "Create a robust JSON mock data structure for the 4 classes, mapping out Week 1-4 and Day 1-5 with the requested time blocks (9am-11:30am for Nursery, 9am-1pm for K1/K2). MOCK this data prominently."
+  },
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Avoid the generic 'AI slop' aesthetic. Reject standard, symmetrical dashboard layouts. Use off-white (#FAF7F2) instead of pure white backgrounds.",
+    "Do not use dark colors as gradients. Stick to solid, warm colors with subtle textures.",
+    "Create depth through nested border radii and layered warm shadows.",
+    "Never use `transition: all`. Target specific properties like `transition-colors` or `transition-transform`.",
+    "Do not center-align app containers (`text-align: center`). Keep layout structurally grounded on the left or in defined grids.",
+    "Use Lucide-react for icons, maintaining a consistent stroke width (1.5).",
+    "Never use emojis as icons.",
+    "Ensure all interactive elements have a `data-testid` attribute using kebab-case and role-based naming (e.g., `data-testid='class-select-dropdown'`).",
+    "Use sonner for toast notifications."
+  ]
+}
